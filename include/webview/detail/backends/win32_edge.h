@@ -188,6 +188,7 @@ struct Args {
    }};
    bool                            invisible{false};
    bool                            persistent_window{false};
+   std::function<void()>           on_hide_callback{[]() constexpr {}};
 };
 // NOLINTEND(readability-identifier-naming)
 }  // namespace Win32EdgeEngine_
@@ -316,11 +317,12 @@ private:
    mswebview2::loader          webview2_loader_{};
    std::optional<std::wstring> wuser_data_dir_{std::nullopt};
    using WebviewOptions = Microsoft::WRL::ComPtr<ICoreWebView2EnvironmentOptions>;
-   WebviewOptions options_{};
-   int            dpi_{};
-   bool           owns_window_{};
-   bool           invisible_{false};
-   bool           persistent_window_{false};
+   WebviewOptions        options_{};
+   int                   dpi_{};
+   bool                  owns_window_{};
+   bool                  invisible_{false};
+   bool                  persistent_window_{false};
+   std::function<void()> on_hide_callback_{[]() constexpr {}};
 };
 
 }  // namespace detail

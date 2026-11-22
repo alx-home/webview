@@ -294,7 +294,8 @@ Win32EdgeEngine::Win32EdgeEngine(Args args)
    , options_{std::move(args.options)}
    , owns_window_{!args.window}
    , invisible_{args.invisible}
-   , persistent_window_{args.persistent_window} {
+   , persistent_window_{args.persistent_window}
+   , on_hide_callback_{std::move(args.on_hide_callback)} {
    if (!Webview2Available()) {
       throw Exception{error_t::WEBVIEW_ERROR_MISSING_DEPENDENCY, "WebView2 is unavailable"};
    }
@@ -346,6 +347,7 @@ Win32EdgeEngine::Win32EdgeEngine(Args args)
             case WM_CLOSE:
                if (w->persistent_window_ && !w->stop_) {
                   ShowWindow(hwnd, SW_HIDE);
+                  w->on_hide_callback_();
                } else {
                   DestroyWindow(hwnd);
                }
@@ -720,7 +722,12 @@ Win32EdgeEngine::GetBounds() const {
 
 void
 Win32EdgeEngine::Hide() const {
+   if (Hidden()) {
+      return;
+   }
+
    ShowWindow(window_, SW_HIDE);
+   on_hide_callback_();
 }
 
 bool
