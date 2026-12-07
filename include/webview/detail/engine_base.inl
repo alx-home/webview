@@ -258,18 +258,22 @@ Webview::Call(std::string_view name, ARGS&&... args) {
    }
    assert(promises_);
 
-   auto [promise, resolve, reject] = Promise<RETURN>::Create();
+   auto promise_result = Promise<RETURN>::Create();
+   auto promise_handle = std::move(std::get<0>(promise_result));
+   auto resolve_fn     = std::move(std::get<1>(promise_result));
+   auto reject_fn      = std::move(std::get<2>(promise_result));
 
    auto const id = std::to_string(++next_id_);
 
-   auto  promise_ptr = std::make_unique<std::remove_cvref_t<decltype(promise)>>(std::move(promise));
+   auto promise_ptr =
+     std::make_unique<std::remove_cvref_t<decltype(promise_handle)>>(std::move(promise_handle));
    auto& promise_ref = *promise_ptr;
    Dispatch([this,
              id,
              arguments = std::move(std::tuple{std::forward<ARGS>(args)...}),
              name      = std::string{name},
-             reject,
-             resolve,
+             reject = reject_fn,
+             resolve = resolve_fn,
              promise_holder =
                std::make_shared<decltype(promise_ptr)>(std::move(promise_ptr))]() constexpr {
       auto const binding = std::make_shared<reverse_binding_t>(
