@@ -121,14 +121,14 @@ public:
       m_webview = webkit_web_view_new();
       g_object_ref_sink(m_webview);
       WebKitUserContentManager* manager = m_user_content_manager =
-         webkit_web_view_get_user_content_manager(WEBKIT_WEB_VIEW(m_webview));
+        webkit_web_view_get_user_content_manager(WEBKIT_WEB_VIEW(m_webview));
       webkitgtk_compat::connect_script_message_received(
-         manager,
-         "__webview__",
-         [this](WebKitUserContentManager*, const std::string& r) { OnMessage(r); }
+        manager, "__webview__", [this](WebKitUserContentManager*, const std::string& r) {
+           OnMessage(r);
+        }
       );
       webkitgtk_compat::user_content_manager_register_script_message_handler(
-         manager, "__webview__"
+        manager, "__webview__"
       );
       AddInitScript("function(message) {\n\
   return window.webkit.messageHandlers.__webview__.postMessage(message);\n\
@@ -206,18 +206,22 @@ protected:
    }
 
    noresult terminate_impl() override {
-      return dispatch_impl([&] { m_stop_run_loop = true; });
+      return dispatch_impl([&] {
+         m_stop_run_loop = true;
+      });
    }
 
    noresult dispatch_impl(std::function<void()> f) override {
       g_idle_add_full(
-         G_PRIORITY_HIGH_IDLE,
-         (GSourceFunc)([](void* fn) -> int {
-            (*static_cast<dispatch_fn_t*>(fn))();
-            return G_SOURCE_REMOVE;
-         }),
-         new std::function<void()>(f),
-         [](void* fn) { delete static_cast<dispatch_fn_t*>(fn); }
+        G_PRIORITY_HIGH_IDLE,
+        (GSourceFunc)([](void* fn) -> int {
+           (*static_cast<dispatch_fn_t*>(fn))();
+           return G_SOURCE_REMOVE;
+        }),
+        new std::function<void()>(f),
+        [](void* fn) {
+           delete static_cast<dispatch_fn_t*>(fn);
+        }
       );
       return {};
    }
@@ -258,18 +262,18 @@ protected:
       }
 #      if (WEBKIT_MAJOR_VERSION == 2 && WEBKIT_MINOR_VERSION >= 40) || WEBKIT_MAJOR_VERSION > 2
       webkit_web_view_evaluate_javascript(
-         WEBKIT_WEB_VIEW(m_webview),
-         js.c_str(),
-         static_cast<gssize>(js.size()),
-         nullptr,
-         nullptr,
-         nullptr,
-         nullptr,
-         nullptr
+        WEBKIT_WEB_VIEW(m_webview),
+        js.c_str(),
+        static_cast<gssize>(js.size()),
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr
       );
 #      else
       webkit_web_view_run_javascript(
-         WEBKIT_WEB_VIEW(m_webview), js.c_str(), nullptr, nullptr, nullptr
+        WEBKIT_WEB_VIEW(m_webview), js.c_str(), nullptr, nullptr, nullptr
       );
 #      endif
       return {};
@@ -277,18 +281,17 @@ protected:
 
    user_script AddUserScriptImpl(const std::string& js) override {
       auto* wk_script = webkit_user_script_new(
-         js.c_str(),
-         WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
-         WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START,
-         nullptr,
-         nullptr
+        js.c_str(),
+        WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
+        WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START,
+        nullptr,
+        nullptr
       );
       webkit_user_content_manager_add_script(m_user_content_manager, wk_script);
       user_script script{
-         js,
-         user_script::impl_ptr{
-            new user_script::impl{wk_script}, [](user_script::impl* p) { delete p; }
-         }
+        js, user_script::impl_ptr{new user_script::impl{wk_script}, [](user_script::impl* p) {
+                                     delete p;
+                                  }}
       };
       webkit_user_script_unref(wk_script);
       return script;
@@ -329,7 +332,9 @@ private:
    // Blocks while depleting the run loop of events.
    void DepleteRunLoopEventQueue() {
       bool done{};
-      Dispatch([&] { done = true; });
+      Dispatch([&] {
+         done = true;
+      });
       while (!done) {
          g_main_context_iteration(nullptr, TRUE);
       }

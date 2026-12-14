@@ -31,9 +31,7 @@ user_script::user_script(std::string_view code, user_script::impl_ptr&& impl_)
    : code_{code}
    , impl_{std::move(impl_)} {}
 
-user_script::user_script(user_script&& other) noexcept {
-   *this = std::move(other);
-}
+user_script::user_script(user_script&& other) noexcept { *this = std::move(other); }
 
 user_script&
 user_script::operator=(user_script&& other) noexcept {

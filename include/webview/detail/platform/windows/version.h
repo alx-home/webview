@@ -94,8 +94,7 @@ parse_version(const T (&version)[Length]) noexcept {
 inline std::wstring
 get_file_version_string(const std::wstring& file_path) noexcept {
    DWORD dummy_handle;  // Unused
-   DWORD info_buffer_length =
-      GetFileVersionInfoSizeW(file_path.c_str(), &dummy_handle);
+   DWORD info_buffer_length = GetFileVersionInfoSizeW(file_path.c_str(), &dummy_handle);
    if (info_buffer_length == 0) {
       return std::wstring();
    }
@@ -107,7 +106,9 @@ get_file_version_string(const std::wstring& file_path) noexcept {
    auto         sub_block      = L"\\StringFileInfo\\040904B0\\ProductVersion";
    LPWSTR       version        = nullptr;
    unsigned int version_length = 0;
-   if (!VerQueryValueW(info_buffer.data(), sub_block, reinterpret_cast<LPVOID*>(&version), &version_length)) {
+   if (!VerQueryValueW(
+         info_buffer.data(), sub_block, reinterpret_cast<LPVOID*>(&version), &version_length
+       )) {
       return std::wstring();
    }
    if (!version || version_length == 0) {

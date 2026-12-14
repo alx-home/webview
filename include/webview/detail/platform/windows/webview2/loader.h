@@ -90,76 +90,85 @@ get_last_native_path_component(const std::basic_string<T>& path) {
 
 namespace mswebview2 {
 static constexpr IID IID_ICoreWebView2CreateCoreWebView2ControllerCompletedHandler{
-   0x6C4819F3,
-   0xC9B7,
-   0x4260,
-   {0x81, 0x27, 0xC9, 0xF5, 0xBD, 0xE7, 0xF6, 0x8C}
+  0x6C4819F3,
+  0xC9B7,
+  0x4260,
+  {0x81, 0x27, 0xC9, 0xF5, 0xBD, 0xE7, 0xF6, 0x8C}
 };
 static constexpr IID IID_ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler{
-   0x4E8A3389,
-   0xC9D8,
-   0x4BD2,
-   {0xB6, 0xB5, 0x12, 0x4F, 0xEE, 0x6C, 0xC1, 0x4D}
+  0x4E8A3389,
+  0xC9D8,
+  0x4BD2,
+  {0xB6, 0xB5, 0x12, 0x4F, 0xEE, 0x6C, 0xC1, 0x4D}
 };
 static constexpr IID IID_ICoreWebView2PermissionRequestedEventHandler{
-   0x15E1C6A3,
-   0xC72A,
-   0x4DF3,
-   {0x91, 0xD7, 0xD0, 0x97, 0xFB, 0xEC, 0x6B, 0xFD}
+  0x15E1C6A3,
+  0xC72A,
+  0x4DF3,
+  {0x91, 0xD7, 0xD0, 0x97, 0xFB, 0xEC, 0x6B, 0xFD}
 };
 static constexpr IID IID_ICoreWebView2WebMessageReceivedEventHandler{
-   0x57213F19,
-   0x00E6,
-   0x49FA,
-   {0x8E, 0x07, 0x89, 0x8E, 0xA0, 0x1E, 0xCB, 0xD2}
+  0x57213F19,
+  0x00E6,
+  0x49FA,
+  {0x8E, 0x07, 0x89, 0x8E, 0xA0, 0x1E, 0xCB, 0xD2}
 };
 static constexpr IID IID_ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler{
-   0xB99369F3,
-   0x9B11,
-   0x47B5,
-   {0xBC, 0x6F, 0x8E, 0x78, 0x95, 0xFC, 0xEA, 0x17}
+  0xB99369F3,
+  0x9B11,
+  0x47B5,
+  {0xBC, 0x6F, 0x8E, 0x78, 0x95, 0xFC, 0xEA, 0x17}
 };
 
 #      if WEBVIEW_MSWEBVIEW2_BUILTIN_IMPL == 1
 enum class webview2_runtime_type { installed = 0, embedded = 1 };
 
 namespace webview2_symbols {
-using CreateWebViewEnvironmentWithOptionsInternal_t =
-   HRESULT(STDMETHODCALLTYPE*)(bool, webview2_runtime_type, PCWSTR, IUnknown*, ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*);
+using CreateWebViewEnvironmentWithOptionsInternal_t = HRESULT(STDMETHODCALLTYPE*)(
+  bool,
+  webview2_runtime_type,
+  PCWSTR,
+  IUnknown*,
+  ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*
+);
 using DllCanUnloadNow_t = HRESULT(STDMETHODCALLTYPE*)();
 
 static constexpr auto CreateWebViewEnvironmentWithOptionsInternal =
-   library_symbol<CreateWebViewEnvironmentWithOptionsInternal_t>(
-      "CreateWebViewEnvironmentWithOptionsInternal"
-   );
+  library_symbol<CreateWebViewEnvironmentWithOptionsInternal_t>(
+    "CreateWebViewEnvironmentWithOptionsInternal"
+  );
 static constexpr auto DllCanUnloadNow = library_symbol<DllCanUnloadNow_t>("DllCanUnloadNow");
 }  // namespace webview2_symbols
 #      endif  // WEBVIEW_MSWEBVIEW2_BUILTIN_IMPL
 
 #      if WEBVIEW_MSWEBVIEW2_EXPLICIT_LINK == 1
 namespace webview2_symbols {
-using CreateCoreWebView2EnvironmentWithOptions_t =
-   HRESULT(STDMETHODCALLTYPE*)(PCWSTR, PCWSTR, ICoreWebView2EnvironmentOptions*, ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*);
+using CreateCoreWebView2EnvironmentWithOptions_t = HRESULT(STDMETHODCALLTYPE*)(
+  PCWSTR,
+  PCWSTR,
+  ICoreWebView2EnvironmentOptions*,
+  ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*
+);
 using GetAvailableCoreWebView2BrowserVersionString_t = HRESULT(STDMETHODCALLTYPE*)(PCWSTR, LPWSTR*);
 
 static constexpr auto CreateCoreWebView2EnvironmentWithOptions =
-   library_symbol<CreateCoreWebView2EnvironmentWithOptions_t>(
-      "CreateCoreWebView2EnvironmentWithOptions"
-   );
+  library_symbol<CreateCoreWebView2EnvironmentWithOptions_t>(
+    "CreateCoreWebView2EnvironmentWithOptions"
+  );
 static constexpr auto GetAvailableCoreWebView2BrowserVersionString =
-   library_symbol<GetAvailableCoreWebView2BrowserVersionString_t>(
-      "GetAvailableCoreWebView2BrowserVersionString"
-   );
+  library_symbol<GetAvailableCoreWebView2BrowserVersionString_t>(
+    "GetAvailableCoreWebView2BrowserVersionString"
+  );
 }  // namespace webview2_symbols
 #      endif  // WEBVIEW_MSWEBVIEW2_EXPLICIT_LINK
 
 class loader {
 public:
    HRESULT create_environment_with_options(
-      PCWSTR                                                      browser_dir,
-      PCWSTR                                                      user_data_dir,
-      ICoreWebView2EnvironmentOptions*                            env_options,
-      ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler* created_handler
+     PCWSTR                                                      browser_dir,
+     PCWSTR                                                      user_data_dir,
+     ICoreWebView2EnvironmentOptions*                            env_options,
+     ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler* created_handler
    ) const {
 #      if WEBVIEW_MSWEBVIEW2_EXPLICIT_LINK == 1
       if (m_lib.is_loaded()) {
@@ -169,14 +178,14 @@ public:
       }
 #         if WEBVIEW_MSWEBVIEW2_BUILTIN_IMPL == 1
       return create_environment_with_options_impl(
-         browser_dir, user_data_dir, env_options, created_handler
+        browser_dir, user_data_dir, env_options, created_handler
       );
 #         else
       return S_FALSE;
 #         endif
 #      else
       return ::CreateCoreWebView2EnvironmentWithOptions(
-         browser_dir, user_data_dir, env_options, created_handler
+        browser_dir, user_data_dir, env_options, created_handler
       );
 #      endif  // WEBVIEW_MSWEBVIEW2_EXPLICIT_LINK
    }
@@ -210,10 +219,10 @@ private:
       client_info_t() = default;
 
       client_info_t(
-         bool                  found,
-         std::wstring          dll_path,
-         std::wstring          version,
-         webview2_runtime_type runtime_type
+        bool                  found,
+        std::wstring          dll_path,
+        std::wstring          version,
+        webview2_runtime_type runtime_type
       )
          : found{found}
          , dll_path{std::move(dll_path)}
@@ -222,10 +231,10 @@ private:
    };
 
    HRESULT create_environment_with_options_impl(
-      PCWSTR                                                      browser_dir,
-      PCWSTR                                                      user_data_dir,
-      ICoreWebView2EnvironmentOptions*                            env_options,
-      ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler* created_handler
+     PCWSTR                                                      browser_dir,
+     PCWSTR                                                      user_data_dir,
+     ICoreWebView2EnvironmentOptions*                            env_options,
+     ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler* created_handler
    ) const {
       auto found_client = find_available_client(browser_dir);
       if (!found_client.found) {
@@ -296,9 +305,9 @@ private:
    }
 
    client_info_t find_installed_client(
-      unsigned int        min_api_version,
-      bool                system,
-      const std::wstring& release_channel
+     unsigned int        min_api_version,
+     bool                system,
+     const std::wstring& release_channel
    ) const {
       std::wstring sub_key = client_state_reg_sub_key;
       sub_key += release_channel;
@@ -318,10 +327,10 @@ private:
 
       auto client_dll_path = make_client_dll_path(ebwebview_value);
       return {
-         true,
-         std::move(client_dll_path),
-         std::move(client_version_string),
-         webview2_runtime_type::installed
+        true,
+        std::move(client_dll_path),
+        std::move(client_version_string),
+        webview2_runtime_type::installed
       };
    }
 
@@ -336,10 +345,10 @@ private:
       }
 
       return {
-         true,
-         std::move(client_dll_path),
-         std::move(client_version_string),
-         webview2_runtime_type::embedded
+        true,
+        std::move(client_dll_path),
+        std::move(client_version_string),
+        webview2_runtime_type::embedded
       };
    }
 
@@ -351,7 +360,7 @@ private:
    static constexpr unsigned int api_version = 1150;
 
    static constexpr auto client_state_reg_sub_key =
-      L"SOFTWARE\\Microsoft\\EdgeUpdate\\ClientState\\";
+     L"SOFTWARE\\Microsoft\\EdgeUpdate\\ClientState\\";
 
    // GUID for the stable release channel.
    static constexpr auto stable_release_guid = L"{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
@@ -366,28 +375,28 @@ private:
 
 namespace cast_info {
 static constexpr auto controller_completed =
-   cast_info_t<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>{
-      IID_ICoreWebView2CreateCoreWebView2ControllerCompletedHandler
-   };
+  cast_info_t<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>{
+    IID_ICoreWebView2CreateCoreWebView2ControllerCompletedHandler
+  };
 
 static constexpr auto environment_completed =
-   cast_info_t<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>{
-      IID_ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler
-   };
+  cast_info_t<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>{
+    IID_ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler
+  };
 
 static constexpr auto message_received = cast_info_t<ICoreWebView2WebMessageReceivedEventHandler>{
-   IID_ICoreWebView2WebMessageReceivedEventHandler
+  IID_ICoreWebView2WebMessageReceivedEventHandler
 };
 
 static constexpr auto permission_requested =
-   cast_info_t<ICoreWebView2PermissionRequestedEventHandler>{
-      IID_ICoreWebView2PermissionRequestedEventHandler
-   };
+  cast_info_t<ICoreWebView2PermissionRequestedEventHandler>{
+    IID_ICoreWebView2PermissionRequestedEventHandler
+  };
 
 static constexpr auto add_script_to_execute_on_document_created_completed =
-   cast_info_t<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>{
-      IID_ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler
-   };
+  cast_info_t<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>{
+    IID_ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler
+  };
 }  // namespace cast_info
 
 }  // namespace mswebview2

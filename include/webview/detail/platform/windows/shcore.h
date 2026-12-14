@@ -48,7 +48,7 @@ enum PROCESS_DPI_AWARENESS { PROCESS_PER_MONITOR_DPI_AWARE = 2 };
 using SetProcessDpiAwareness_t = HRESULT(WINAPI*)(PROCESS_DPI_AWARENESS);
 
 static constexpr auto SetProcessDpiAwareness =
-   library_symbol<SetProcessDpiAwareness_t>("SetProcessDpiAwareness");
+  library_symbol<SetProcessDpiAwareness_t>("SetProcessDpiAwareness");
 
 }  // namespace shcore_symbols
 }  // namespace detail

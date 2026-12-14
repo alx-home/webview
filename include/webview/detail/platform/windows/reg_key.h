@@ -49,11 +49,10 @@ namespace webview {
 namespace detail {
 
 class reg_key {
-   public:
+public:
    explicit reg_key(HKEY root_key, const wchar_t* sub_key, DWORD options, REGSAM sam_desired) {
       HKEY handle;
-      auto status =
-         RegOpenKeyExW(root_key, sub_key, options, sam_desired, &handle);
+      auto status = RegOpenKeyExW(root_key, sub_key, options, sam_desired, &handle);
       if (status == ERROR_SUCCESS) {
          m_handle = handle;
       }
@@ -89,8 +88,7 @@ class reg_key {
       // Read the data.
       result.resize(buf_length / sizeof(typename Container::value_type));
       auto* buf = reinterpret_cast<LPBYTE>(&result[0]);
-      status =
-         RegQueryValueExW(m_handle, name, nullptr, nullptr, buf, &buf_length);
+      status    = RegQueryValueExW(m_handle, name, nullptr, nullptr, buf, &buf_length);
       if (status != ERROR_SUCCESS) {
          result.resize(0);
          return;
@@ -119,7 +117,7 @@ class reg_key {
       return static_cast<unsigned int>(*reinterpret_cast<DWORD*>(data.data()));
    }
 
-   private:
+private:
    HKEY m_handle = nullptr;
 };
 

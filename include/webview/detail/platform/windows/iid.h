@@ -59,7 +59,12 @@ struct cast_info_t {
 // If ppv is specified then the pointer will also be assigned to *ppv.
 template <typename From, typename To>
 To*
-cast_if_equal_iid(From* from, REFIID riid, const cast_info_t<To>& info, LPVOID* ppv = nullptr) noexcept {
+cast_if_equal_iid(
+  From*                  from,
+  REFIID                 riid,
+  const cast_info_t<To>& info,
+  LPVOID*                ppv = nullptr
+) noexcept {
    To* ptr = nullptr;
    if (IsEqualIID(riid, info.iid)) {
       ptr = static_cast<To*>(from);

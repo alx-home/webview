@@ -56,7 +56,7 @@ enum DWMWINDOWATTRIBUTE {
 using DwmSetWindowAttribute_t = HRESULT(WINAPI*)(HWND, DWORD, LPCVOID, DWORD);
 
 static constexpr auto DwmSetWindowAttribute =
-   library_symbol<DwmSetWindowAttribute_t>("DwmSetWindowAttribute");
+  library_symbol<DwmSetWindowAttribute_t>("DwmSetWindowAttribute");
 
 }  // namespace dwmapi_symbols
 }  // namespace detail

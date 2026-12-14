@@ -60,15 +60,21 @@ ApplyWindowTheme(HWND window) {
    static native_library dwmapi{L"dwmapi.dll"};
    if (auto fn = dwmapi.get(dwmapi_symbols::DwmSetWindowAttribute)) {
       // Try the modern, documented attribute before the older, undocumented one.
-      if (fn(window,
-             dwmapi_symbols::DWMWA_USE_IMMERSIVE_DARK_MODE,
-             &use_dark_mode,
-             sizeof(use_dark_mode))
-          != S_OK) {
-         fn(window,
-            dwmapi_symbols::DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_V10_0_19041,
-            &use_dark_mode,
-            sizeof(use_dark_mode));
+      if (
+        fn(
+          window,
+          dwmapi_symbols::DWMWA_USE_IMMERSIVE_DARK_MODE,
+          &use_dark_mode,
+          sizeof(use_dark_mode)
+        )
+        != S_OK
+      ) {
+         fn(
+           window,
+           dwmapi_symbols::DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_V10_0_19041,
+           &use_dark_mode,
+           sizeof(use_dark_mode)
+         );
       }
    }
 }

@@ -62,25 +62,18 @@ enum class dpi_awareness : intptr_t {
 };
 
 static constexpr auto SetProcessDpiAwarenessContext =
-   library_symbol<SetProcessDpiAwarenessContext_t>(
-      "SetProcessDpiAwarenessContext"
-   );
+  library_symbol<SetProcessDpiAwarenessContext_t>("SetProcessDpiAwarenessContext");
 static constexpr auto SetProcessDPIAware =
-   library_symbol<SetProcessDPIAware_t>("SetProcessDPIAware");
-static constexpr auto GetDpiForWindow =
-   library_symbol<GetDpiForWindow_t>("GetDpiForWindow");
+  library_symbol<SetProcessDPIAware_t>("SetProcessDPIAware");
+static constexpr auto GetDpiForWindow = library_symbol<GetDpiForWindow_t>("GetDpiForWindow");
 static constexpr auto EnableNonClientDpiScaling =
-   library_symbol<EnableNonClientDpiScaling_t>("EnableNonClientDpiScaling");
+  library_symbol<EnableNonClientDpiScaling_t>("EnableNonClientDpiScaling");
 static constexpr auto AdjustWindowRectExForDpi =
-   library_symbol<AdjustWindowRectExForDpi_t>("AdjustWindowRectExForDpi");
+  library_symbol<AdjustWindowRectExForDpi_t>("AdjustWindowRectExForDpi");
 static constexpr auto GetWindowDpiAwarenessContext =
-   library_symbol<GetWindowDpiAwarenessContext_t>(
-      "GetWindowDpiAwarenessContext"
-   );
+  library_symbol<GetWindowDpiAwarenessContext_t>("GetWindowDpiAwarenessContext");
 static constexpr auto AreDpiAwarenessContextsEqual =
-   library_symbol<AreDpiAwarenessContextsEqual_t>(
-      "AreDpiAwarenessContextsEqual"
-   );
+  library_symbol<AreDpiAwarenessContextsEqual_t>("AreDpiAwarenessContextsEqual");
 
 }  // namespace user32_symbols
 }  // namespace detail

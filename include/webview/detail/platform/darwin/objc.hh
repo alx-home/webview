@@ -28,14 +28,14 @@
 
 #if defined(__cplusplus) && !defined(WEBVIEW_HEADER)
 
-#include "../../../macros.h"
+#   include "../../../macros.h"
 
-#if defined(WEBVIEW_PLATFORM_DARWIN)
+#   if defined(WEBVIEW_PLATFORM_DARWIN)
 
-#include <cstddef>
+#      include <cstddef>
 
-#include <objc/NSObjCRuntime.h>
-#include <objc/objc-runtime.h>
+#      include <objc/NSObjCRuntime.h>
+#      include <objc/objc-runtime.h>
 
 namespace webview {
 namespace detail {
@@ -47,73 +47,79 @@ namespace objc {
 // the function call is valid. It is assumed that the function will not
 // throw exceptions.
 template <typename Result, typename Callable, typename... Args>
-Result invoke(Callable callable, Args... args) noexcept {
-  return reinterpret_cast<Result (*)(Args...)>(callable)(args...);
+Result
+invoke(Callable callable, Args... args) noexcept {
+   return reinterpret_cast<Result (*)(Args...)>(callable)(args...);
 }
 
 // Calls objc_msgSend.
 template <typename Result, typename... Args>
-Result msg_send(Args... args) noexcept {
-  return invoke<Result>(objc_msgSend, args...);
+Result
+msg_send(Args... args) noexcept {
+   return invoke<Result>(objc_msgSend, args...);
 }
 
 // Calls objc_msgSend_stret or objc_msgSend depending on architecture.
 template <typename Result, typename... Args>
-Result msg_send_stret(Args... args) noexcept {
-#if defined(__arm64__)
-  return invoke<Result>(objc_msgSend, args...);
-#else
-  return invoke<Result>(objc_msgSend_stret, args...);
-#endif
+Result
+msg_send_stret(Args... args) noexcept {
+#      if defined(__arm64__)
+   return invoke<Result>(objc_msgSend, args...);
+#      else
+   return invoke<Result>(objc_msgSend_stret, args...);
+#      endif
 }
 
 // Wrapper around NSAutoreleasePool that drains the pool on destruction.
 class autoreleasepool {
 public:
-  autoreleasepool()
-      : m_pool(msg_send<id>(objc_getClass("NSAutoreleasePool"),
-                            sel_registerName("new"))) {}
+   autoreleasepool()
+      : m_pool(msg_send<id>(objc_getClass("NSAutoreleasePool"), sel_registerName("new"))) {}
 
-  ~autoreleasepool() {
-    if (m_pool) {
-      msg_send<void>(m_pool, sel_registerName("drain"));
-    }
-  }
+   ~autoreleasepool() {
+      if (m_pool) {
+         msg_send<void>(m_pool, sel_registerName("drain"));
+      }
+   }
 
-  autoreleasepool(const autoreleasepool &) = delete;
-  autoreleasepool &operator=(const autoreleasepool &) = delete;
-  autoreleasepool(autoreleasepool &&) = delete;
-  autoreleasepool &operator=(autoreleasepool &&) = delete;
+   autoreleasepool(const autoreleasepool&)            = delete;
+   autoreleasepool& operator=(const autoreleasepool&) = delete;
+   autoreleasepool(autoreleasepool&&)                 = delete;
+   autoreleasepool& operator=(autoreleasepool&&)      = delete;
 
 private:
-  id m_pool{};
+   id m_pool{};
 };
 
-inline id autoreleased(id object) {
-  msg_send<void>(object, sel_registerName("autorelease"));
-  return object;
+inline id
+autoreleased(id object) {
+   msg_send<void>(object, sel_registerName("autorelease"));
+   return object;
 }
 
 namespace literals {
 
 // Convenient conversion of string literals.
-inline id operator"" _cls(const char *s, std::size_t) {
-  return (id)objc_getClass(s);
+inline id
+operator"" _cls(const char* s, std::size_t) {
+   return (id)objc_getClass(s);
 }
 
-inline SEL operator"" _sel(const char *s, std::size_t) {
-  return sel_registerName(s);
+inline SEL
+operator"" _sel(const char* s, std::size_t) {
+   return sel_registerName(s);
 }
 
-inline id operator"" _str(const char *s, std::size_t) {
-  return msg_send<id>("NSString"_cls, "stringWithUTF8String:"_sel, s);
+inline id
+operator"" _str(const char* s, std::size_t) {
+   return msg_send<id>("NSString"_cls, "stringWithUTF8String:"_sel, s);
 }
 
-} // namespace literals
-} // namespace objc
-} // namespace detail
-} // namespace webview
+}  // namespace literals
+}  // namespace objc
+}  // namespace detail
+}  // namespace webview
 
-#endif // defined(WEBVIEW_PLATFORM_DARWIN)
-#endif // defined(__cplusplus) && !defined(WEBVIEW_HEADER)
-#endif // WEBVIEW_PLATFORM_DARWIN_OBJC_HH
+#   endif  // defined(WEBVIEW_PLATFORM_DARWIN)
+#endif     // defined(__cplusplus) && !defined(WEBVIEW_HEADER)
+#endif     // WEBVIEW_PLATFORM_DARWIN_OBJC_HH

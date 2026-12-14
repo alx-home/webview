@@ -440,7 +440,9 @@ Webview::Promises::Cleaner::await_suspend(std::coroutine_handle<> h) {
 }
 void
 Webview::Promises::Cleaner::await_resume() {
-   ScopeExit _{[&]() constexpr { awaitable_ = nullptr; }};
+   ScopeExit _{[&]() constexpr {
+      awaitable_ = nullptr;
+   }};
 
    if (!detached_) {
       assert(awaitable_);

@@ -28,25 +28,25 @@
 
 #if defined(__cplusplus) && !defined(WEBVIEW_HEADER)
 
-#include "../../../../macros.h"
+#   include "../../../../macros.h"
 
-#if defined(WEBVIEW_PLATFORM_LINUX) && defined(WEBVIEW_GTK)
+#   if defined(WEBVIEW_PLATFORM_LINUX) && defined(WEBVIEW_GTK)
 
-#include <gtk/gtk.h>
+#      include <gtk/gtk.h>
 
-#if GTK_MAJOR_VERSION >= 4
+#      if GTK_MAJOR_VERSION >= 4
 
-#ifdef GDK_WINDOWING_X11
-#include <gdk/x11/gdkx.h>
-#endif
+#         ifdef GDK_WINDOWING_X11
+#            include <gdk/x11/gdkx.h>
+#         endif
 
-#elif GTK_MAJOR_VERSION >= 3
+#      elif GTK_MAJOR_VERSION >= 3
 
-#ifdef GDK_WINDOWING_X11
-#include <gdk/gdkx.h>
-#endif
+#         ifdef GDK_WINDOWING_X11
+#            include <gdk/gdkx.h>
+#         endif
 
-#endif
+#      endif
 
 namespace webview {
 namespace detail {
@@ -56,80 +56,80 @@ namespace detail {
  */
 class gtk_compat {
 public:
-  static gboolean init_check() {
-#if GTK_MAJOR_VERSION >= 4
-    return gtk_init_check();
-#else
-    return gtk_init_check(nullptr, nullptr);
-#endif
-  }
+   static gboolean init_check() {
+#      if GTK_MAJOR_VERSION >= 4
+      return gtk_init_check();
+#      else
+      return gtk_init_check(nullptr, nullptr);
+#      endif
+   }
 
-  static GtkWidget *window_new() {
-#if GTK_MAJOR_VERSION >= 4
-    return gtk_window_new();
-#else
-    return gtk_window_new(GTK_WINDOW_TOPLEVEL);
-#endif
-  }
+   static GtkWidget* window_new() {
+#      if GTK_MAJOR_VERSION >= 4
+      return gtk_window_new();
+#      else
+      return gtk_window_new(GTK_WINDOW_TOPLEVEL);
+#      endif
+   }
 
-  static void window_set_child(GtkWindow *window, GtkWidget *widget) {
-#if GTK_MAJOR_VERSION >= 4
-    gtk_window_set_child(window, widget);
-#else
-    gtk_container_add(GTK_CONTAINER(window), widget);
-#endif
-  }
+   static void window_set_child(GtkWindow* window, GtkWidget* widget) {
+#      if GTK_MAJOR_VERSION >= 4
+      gtk_window_set_child(window, widget);
+#      else
+      gtk_container_add(GTK_CONTAINER(window), widget);
+#      endif
+   }
 
-  static void window_remove_child(GtkWindow *window, GtkWidget *widget) {
-#if GTK_MAJOR_VERSION >= 4
-    if (gtk_window_get_child(window) == widget) {
-      gtk_window_set_child(window, nullptr);
-    }
-#else
-    gtk_container_remove(GTK_CONTAINER(window), widget);
-#endif
-  }
+   static void window_remove_child(GtkWindow* window, GtkWidget* widget) {
+#      if GTK_MAJOR_VERSION >= 4
+      if (gtk_window_get_child(window) == widget) {
+         gtk_window_set_child(window, nullptr);
+      }
+#      else
+      gtk_container_remove(GTK_CONTAINER(window), widget);
+#      endif
+   }
 
-  static void widget_set_visible(GtkWidget *widget, bool visible) {
-#if GTK_MAJOR_VERSION >= 4
-    gtk_widget_set_visible(widget, visible ? TRUE : FALSE);
-#else
-    if (visible) {
-      gtk_widget_show(widget);
-    } else {
-      gtk_widget_hide(widget);
-    }
-#endif
-  }
+   static void widget_set_visible(GtkWidget* widget, bool visible) {
+#      if GTK_MAJOR_VERSION >= 4
+      gtk_widget_set_visible(widget, visible ? TRUE : FALSE);
+#      else
+      if (visible) {
+         gtk_widget_show(widget);
+      } else {
+         gtk_widget_hide(widget);
+      }
+#      endif
+   }
 
-  static void window_set_size(GtkWindow *window, int width, int height) {
-#if GTK_MAJOR_VERSION >= 4
-    gtk_window_set_default_size(window, width, height);
-#else
-    gtk_window_resize(window, width, height);
-#endif
-  }
+   static void window_set_size(GtkWindow* window, int width, int height) {
+#      if GTK_MAJOR_VERSION >= 4
+      gtk_window_set_default_size(window, width, height);
+#      else
+      gtk_window_resize(window, width, height);
+#      endif
+   }
 
-  static void window_set_max_size(GtkWindow *window, int width, int height) {
+   static void window_set_max_size(GtkWindow* window, int width, int height) {
 // X11-specific features are available in GTK 3 but not GTK 4
-#if GTK_MAJOR_VERSION < 4
-    GdkGeometry g{};
-    g.max_width = width;
-    g.max_height = height;
-    GdkWindowHints h = GDK_HINT_MAX_SIZE;
-    gtk_window_set_geometry_hints(GTK_WINDOW(window), nullptr, &g, h);
-#else
-    // Avoid "unused parameter" warnings
-    (void)window;
-    (void)width;
-    (void)height;
-#endif
-  }
+#      if GTK_MAJOR_VERSION < 4
+      GdkGeometry g{};
+      g.max_width      = width;
+      g.max_height     = height;
+      GdkWindowHints h = GDK_HINT_MAX_SIZE;
+      gtk_window_set_geometry_hints(GTK_WINDOW(window), nullptr, &g, h);
+#      else
+      // Avoid "unused parameter" warnings
+      (void)window;
+      (void)width;
+      (void)height;
+#      endif
+   }
 };
 
-} // namespace detail
-} // namespace webview
+}  // namespace detail
+}  // namespace webview
 
-#endif // defined(WEBVIEW_PLATFORM_LINUX) && defined(WEBVIEW_GTK)
-#endif // defined(__cplusplus) && !defined(WEBVIEW_HEADER)
-#endif // WEBVIEW_PLATFORM_LINUX_GTK_COMPAT_HH
+#   endif  // defined(WEBVIEW_PLATFORM_LINUX) && defined(WEBVIEW_GTK)
+#endif     // defined(__cplusplus) && !defined(WEBVIEW_HEADER)
+#endif     // WEBVIEW_PLATFORM_LINUX_GTK_COMPAT_HH

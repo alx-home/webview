@@ -83,12 +83,12 @@ public:
             break;
          case RPC_E_CHANGED_MODE:
             throw Exception{
-               error_t::WEBVIEW_ERROR_INVALID_STATE,
-               "CoInitializeEx already called with a different concurrency model"
+              error_t::WEBVIEW_ERROR_INVALID_STATE,
+              "CoInitializeEx already called with a different concurrency model"
             };
          default:
             throw Exception{
-               error_t::WEBVIEW_ERROR_UNSPECIFIED, "Unexpected result from CoInitializeEx"
+              error_t::WEBVIEW_ERROR_UNSPECIFIED, "Unexpected result from CoInitializeEx"
             };
       }
    }

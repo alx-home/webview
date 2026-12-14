@@ -44,8 +44,7 @@ namespace webview {
 namespace detail {
 namespace ntdll_symbols {
 
-using RtlGetVersion_t =
-   unsigned int /*NTSTATUS*/ (WINAPI*)(RTL_OSVERSIONINFOW*);
+using RtlGetVersion_t = unsigned int /*NTSTATUS*/ (WINAPI*)(RTL_OSVERSIONINFOW*);
 
 static constexpr auto RtlGetVersion = library_symbol<RtlGetVersion_t>("RtlGetVersion");
 

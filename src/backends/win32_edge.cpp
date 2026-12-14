@@ -535,7 +535,9 @@ Win32EdgeEngine::Win32EdgeEngine(Args args)
       SetFocus(window_);
    }
 
-   Embed(args.debug, [this](std::string_view msg) { this->OnMessage(msg); });
+   Embed(args.debug, [this](std::string_view msg) {
+      this->OnMessage(msg);
+   });
 }
 
 Win32EdgeEngine::~Win32EdgeEngine() {
@@ -1400,7 +1402,9 @@ Win32EdgeEngine::OnSystemSettingsChange(const wchar_t* area) {
 void
 Win32EdgeEngine::DepleteRunLoopEventQueue() {
    bool done{};
-   Dispatch([&done] { done = true; });
+   Dispatch([&done] {
+      done = true;
+   });
    while (!done) {
       MSG msg;
       if (GetMessageW(&msg, nullptr, 0, 0) > 0) {

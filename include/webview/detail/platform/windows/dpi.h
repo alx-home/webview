@@ -70,9 +70,9 @@ EnableDpiAwareness() {
    auto user32 = native_library(L"user32.dll");
    if (auto fn = user32.get(user32_symbols::SetProcessDpiAwarenessContext)) {
       auto dpi_awareness = reinterpret_cast<user32_symbols::DPI_AWARENESS_CONTEXT>(
-         is_per_monitor_v2_awareness_available()
-            ? user32_symbols::dpi_awareness::per_monitor_v2_aware
-            : user32_symbols::dpi_awareness::per_monitor_aware
+        is_per_monitor_v2_awareness_available()
+          ? user32_symbols::dpi_awareness::per_monitor_v2_aware
+          : user32_symbols::dpi_awareness::per_monitor_aware
       );
       if (fn(dpi_awareness)) {
          return true;
@@ -108,7 +108,7 @@ enable_non_client_dpi_scaling_if_needed(HWND window) {
    }
    // EnableNonClientDpiScaling is only needed with per monitor v1 awareness.
    auto per_monitor = reinterpret_cast<user32_symbols::DPI_AWARENESS_CONTEXT>(
-      user32_symbols::dpi_awareness::per_monitor_aware
+     user32_symbols::dpi_awareness::per_monitor_aware
    );
    if (!ctx_equal_fn(awareness, per_monitor)) {
       return true;
@@ -143,7 +143,7 @@ scale_value_for_dpi(int value, int from_dpi, int to_dpi) {
 constexpr SIZE
 ScaleSize(int width, int height, int from_dpi, int to_dpi) {
    return {
-      scale_value_for_dpi(width, from_dpi, to_dpi), scale_value_for_dpi(height, from_dpi, to_dpi)
+     scale_value_for_dpi(width, from_dpi, to_dpi), scale_value_for_dpi(height, from_dpi, to_dpi)
    };
 }
 

@@ -44,7 +44,8 @@ namespace webview {
 namespace detail {
 
 // Holds a symbol name and associated type for code clarity.
-template <typename T> class library_symbol {
+template <typename T>
+class library_symbol {
 public:
    using type = T;
 
@@ -98,7 +99,8 @@ public:
    explicit operator bool() const { return is_loaded(); }
 
    // Get the address for the specified symbol or nullptr if not found.
-   template <typename Symbol> typename Symbol::type get(const Symbol& symbol) const {
+   template <typename Symbol>
+   typename Symbol::type get(const Symbol& symbol) const {
       if (is_loaded()) {
          // NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast)
 #   ifdef _WIN32
@@ -107,7 +109,7 @@ public:
 #         pragma GCC diagnostic ignored "-Wcast-function-type"
 #      endif
          return reinterpret_cast<typename Symbol::type>(
-            reinterpret_cast<void*>(GetProcAddress(m_handle, symbol.get_name()))
+           reinterpret_cast<void*>(GetProcAddress(m_handle, symbol.get_name()))
          );
 #      ifdef __GNUC__
 #         pragma GCC diagnostic pop
