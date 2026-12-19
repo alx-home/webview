@@ -111,13 +111,21 @@ endfunction()
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/modules")
 webview_find_dependencies()
 FetchContent_Declare(
+    cpp_utils
+    GIT_REPOSITORY https://github.com/alx-home/cpp_utils
+    GIT_TAG 130119b2af6a1f20411b990e885541422863de2b)
+if(NOT TARGET alx-home::cpp_utils)
+    FetchContent_MakeAvailable(cpp_utils)
+endif()
+
+FetchContent_Declare(
     json
     GIT_REPOSITORY https://github.com/alx-home/json
-    GIT_TAG 1.0.0)
+    GIT_TAG ce8f24953becbbef3cac867e0871489c15ef72b1)
 FetchContent_MakeAvailable(json)
 
 FetchContent_Declare(
     promise
-    GIT_REPOSITORY https://github.com/alx-home/promise
-    GIT_TAG 1.0.0)
+    GIT_REPOSITORY https://github.com/alx-home/JSProCpp
+    GIT_TAG c7c9521353878ea73effac2ef82bd812e949404b)
 FetchContent_MakeAvailable(promise)
