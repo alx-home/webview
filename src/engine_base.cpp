@@ -476,7 +476,7 @@ Webview::CleanPromises(Webview::SLock&& lock) {
    bool                        done{false};
 
    lock.unlock();
-   WPromise promise{[this, &cv, &done, &promises]() -> Promise<void> {
+   Promise promise{[this, &cv, &done, &promises]() -> Promise<void> {
       struct Done {
          std::condition_variable_any& cv_;
          std::shared_mutex&           mutex_;

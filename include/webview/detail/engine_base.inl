@@ -151,83 +151,83 @@ Webview::Bind(std::string_view name, PROMISE&& promise) {
    if (!bindings_
           .emplace(
             name,
-            std::make_shared<binding_t>([this,
-                                         name    = std::string{name},
-                                         promise = std::forward<PROMISE>(promise)](
-                                          std::string_view id, std::string_view js_args
-                                        ) {
-               using args_t = promise::args_t<decltype(promise)>;
+            std::make_shared<binding_t>(
+              [this, name = std::string{name}, promise = std::forward<PROMISE>(promise)](
+                std::string_view id, std::string_view js_args
+              ) {
+                 using args_t = promise::args_t<decltype(promise)>;
 
-               if (stop_) {
-                  return Dispatch([id = js::Stringify(id), this]() {
-                     Eval(
-                       R"(window.__webview__.onReply({}, true, {}, "{}"))",
-                       id,
-                       js::Stringify(std::string_view{"Terminated webview !"}),
-                       nonce_
-                     );
-                  });
-               }
+                 if (stop_) {
+                    return Dispatch([id = js::Stringify(id), this]() {
+                       Eval(
+                         R"(window.__webview__.onReply({}, true, {}, "{}"))",
+                         id,
+                         js::Stringify(std::string_view{"Terminated webview !"}),
+                         nonce_
+                       );
+                    });
+                 }
 
-               assert(promises_);
+                 assert(promises_);
 
-               try {
-                  auto args = [&]() constexpr {
-                     if constexpr (std::tuple_size_v<args_t>) {
-                        return js::Parse<args_t>(js_args);
-                     } else {
-                        return std::tuple{};
-                     }
-                  }();
+                 try {
+                    auto args = [&]() constexpr {
+                       if constexpr (std::tuple_size_v<args_t>) {
+                          return js::Parse<args_t>(js_args);
+                       } else {
+                          return std::tuple{};
+                       }
+                    }();
 
-                  WPromise<void> wrapper{
-                    std::apply(
-                      [&]<class... ARGS>(ARGS&&... args) constexpr {
-                         return MakeWrapper(promise, id, std::forward<ARGS>(args)...);
-                      },
-                      args
-                    ),
-                  };
+                    Promise<void> wrapper{
+                      std::apply(
+                        [&]<class... ARGS>(ARGS&&... args) constexpr {
+                           return MakeWrapper(promise, id, std::forward<ARGS>(args)...);
+                        },
+                        args
+                      ),
+                    };
 
 #ifndef NDEBUG
-                  auto const& [_, emplaced] =
+                    auto const& [_, emplaced] =
 #endif  // !NDEBUG
-                    promises_->handles_.emplace(
-                      "bind_" + std::string{id},
-                      Promises::Cleaner{name, std::make_unique<WPromise<void>>(std::move(wrapper))}
-                    );
-                  assert(emplaced);
+                      promises_->handles_.emplace(
+                        "bind_" + std::string{id},
+                        Promises::Cleaner{name, std::make_unique<Promise<void>>(std::move(wrapper))}
+                      );
+                    assert(emplaced);
 
-               } catch (js::SerializableException const& exc) {
-                  Dispatch([id = js::Stringify(id), exception = exc.Stringify(), this]() {
-                     Eval(
-                       R"(window.__webview__.onReply({}, true, {}, "{}"))",
-                       id,
-                       js::Stringify(exception),
-                       nonce_
-                     );
-                  });
-               } catch (std::exception const& exc) {
-                  Dispatch([id        = js::Stringify(id),
-                            exception = js::Stringify(std::string_view{exc.what()}),
-                            this]() {
-                     Eval(
-                       R"(window.__webview__.onReply({}, true, {}, "{}"))",
-                       id,
-                       js::Stringify(exception),
-                       nonce_
-                     );
-                  });
-               } catch (...) {
-                  Dispatch([id = js::Stringify(id), this]() {
-                     Eval(
-                       R"(window.__webview__.onReply({}, true, "unknown exception", "{}"))",
-                       id,
-                       nonce_
-                     );
-                  });
-               }
-            })
+                 } catch (js::SerializableException const& exc) {
+                    Dispatch([id = js::Stringify(id), exception = exc.Stringify(), this]() {
+                       Eval(
+                         R"(window.__webview__.onReply({}, true, {}, "{}"))",
+                         id,
+                         js::Stringify(exception),
+                         nonce_
+                       );
+                    });
+                 } catch (std::exception const& exc) {
+                    Dispatch([id        = js::Stringify(id),
+                              exception = js::Stringify(std::string_view{exc.what()}),
+                              this]() {
+                       Eval(
+                         R"(window.__webview__.onReply({}, true, {}, "{}"))",
+                         id,
+                         js::Stringify(exception),
+                         nonce_
+                       );
+                    });
+                 } catch (...) {
+                    Dispatch([id = js::Stringify(id), this]() {
+                       Eval(
+                         R"(window.__webview__.onReply({}, true, "unknown exception", "{}"))",
+                         id,
+                         nonce_
+                       );
+                    });
+                 }
+              }
+            )
           )
           .second) {
       throw Exception(error_t::WEBVIEW_ERROR_DUPLICATE, name);
