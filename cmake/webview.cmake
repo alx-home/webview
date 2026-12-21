@@ -121,11 +121,11 @@ endif()
 FetchContent_Declare(
     json
     GIT_REPOSITORY https://github.com/alx-home/json
-    GIT_TAG d8e8a9479f56fc94a16c22e5a10066f4d5225e7b)
+    GIT_TAG cb861cf35b1a9ff7548074a9c1b94a010b5e4bfd)
 FetchContent_MakeAvailable(json)
 
 FetchContent_Declare(
     promise
     GIT_REPOSITORY https://github.com/alx-home/JSProCpp
-    GIT_TAG e297dcf8bf784a7a56eec157da74f6c55ac1cebd)
+    GIT_TAG 73a3c95a497b3abafc5e80ab9b98952baf65a2da)
 FetchContent_MakeAvailable(promise)
