@@ -113,7 +113,7 @@ webview_find_dependencies()
 FetchContent_Declare(
     cpp_utils
     GIT_REPOSITORY https://github.com/alx-home/cpp_utils
-    GIT_TAG dbb788762f3b5a9149bc3cb60d3e14259d16e951)
+    GIT_TAG e58c80fb5c95cd800716497be61d48814cbed3d9)
 if(NOT TARGET alx-home::cpp_utils)
     FetchContent_MakeAvailable(cpp_utils)
 endif()
@@ -121,11 +121,11 @@ endif()
 FetchContent_Declare(
     json
     GIT_REPOSITORY https://github.com/alx-home/json
-    GIT_TAG cb861cf35b1a9ff7548074a9c1b94a010b5e4bfd)
+    GIT_TAG 6c772057306257bbd682d325dc9d12bc0a0308a7)
 FetchContent_MakeAvailable(json)
 
 FetchContent_Declare(
     promise
     GIT_REPOSITORY https://github.com/alx-home/JSProCpp
-    GIT_TAG aa55a77adfb917e20f34fa4738f47b9228242316)
+    GIT_TAG 7cd33229cd6d92da2cf66af49be2ab82be0b7ebb)
 FetchContent_MakeAvailable(promise)
