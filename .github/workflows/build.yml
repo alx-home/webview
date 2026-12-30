@@ -1,44 +1,71 @@
 name: Build
 
-# Push to master only.
+# Pull requests only. SonarQube analyzes each PR as a preview so main-branch metrics stay
+# untouched. The scan step fails when the quality gate reports a new issue; the shared action
+# then publishes the findings and quality-gate metrics as one collapsible PR comment.
 #
-# Security: this job consumes SONAR_* secrets, so it must never be reachable from an untrusted ref.
-# Do not add pull_request / pull_request_target / workflow_run triggers here: a fork PR runs the
-# workflow file from the PR itself, and pull_request_target/workflow_run run it with repository
-# secrets.
+# Security: this job consumes SONAR_* secrets, so it must never be reachable from a fork PR.
+# GitHub does not expose repository secrets to fork pull requests, and the job additionally
+# requires a same-repository head. Do not add pull_request_target or workflow_run triggers.
 
 on:
-   push:
+   pull_request:
       branches:
          - master
 
-# Least privilege: the scan only needs to read the repository.
 permissions:
    contents: read
 
 jobs:
    build:
       name: Build and analyze
-      # Secrets only exist on the canonical repository; skip mirrored forks instead of failing.
-      if: github.repository == 'alx-home/webview'
+      if: >-
+         github.repository == 'alx-home/webview'
+         && github.event.pull_request.head.repo.fork == false
       runs-on: ubuntu-latest
-      timeout-minutes: 15
+      timeout-minutes: 20
+      permissions:
+         contents: write
+         checks: read
+         pull-requests: write
 
       steps:
          - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
            with:
-              fetch-depth: 0 # Shallow clones should be disabled for a better relevancy of analysis
-              persist-credentials: false # never leave the token in .git/config
+              fetch-depth: 0
+              persist-credentials: false
 
          - name: Decode certificate
            run: |
-              echo ${SONAR_CERT} | base64 -d > /tmp/certs.p12
+              printf '%s' "${SONAR_CERT}" | base64 -d > /tmp/certs.p12
            env:
               SONAR_CERT: ${{ secrets.SONAR_CERT }}
 
          - name: SonarQube Scan
            uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6
+           with:
+              args: >
+                 -Dsonar.pullrequest.key=${{ github.event.pull_request.number }}
+                 -Dsonar.pullrequest.branch=${{ github.head_ref }}
+                 -Dsonar.pullrequest.base=${{ github.base_ref }}
+                 -Dsonar.scm.revision=${{ github.event.pull_request.head.sha }}
+                 -Dsonar.qualitygate.wait=true
+                 -Dsonar.qualitygate.timeout=600
            env:
               SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
               SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
               SONAR_CERT_PWD: ${{ secrets.SONAR_CERT_PWD }}
+
+         - name: Publish SonarQube PR comment
+           if: ${{ always() && !cancelled() }}
+           uses: alx-home/build_tools/.github/actions/sonar-pr-comment@8ba65cf9c9db442f6fa41e478acba3b14cc5b43f
+           with:
+              github-token: ${{ github.token }}
+              repository: ${{ github.repository }}
+              pr-number: ${{ github.event.pull_request.number }}
+              head-sha: ${{ github.event.pull_request.head.sha }}
+              sonar-host-url: ${{ secrets.SONAR_HOST_URL }}
+              sonar-token: ${{ secrets.SONAR_TOKEN }}
+              sonar-cert: ${{ secrets.SONAR_CERT }}
+              sonar-cert-pwd: ${{ secrets.SONAR_CERT_PWD }}
+              dashboard-mode: raw
